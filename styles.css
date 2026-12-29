@@ -163,6 +163,7 @@ textarea { resize:vertical; min-height:90px; }
 .ai-suggestion { display:flex; flex-direction:column; gap:2px; text-align:left; color:var(--text); background:var(--panel-2); border:1px solid var(--border); border-radius:9px; padding:8px 10px; }
 .ai-suggestion:hover { border-color:#b991ff; }
 .ai-suggestion small { color:var(--muted); font-size:10px; }
+.ai-ocr { margin-top:10px; padding:9px 11px; border-radius:10px; background:rgba(49,196,141,.08); color:var(--muted); font-size:12px; line-height:1.45; }
 .table-wrap { overflow:auto; border:1px solid var(--border); border-radius:12px; }
 table { width:100%; border-collapse:collapse; min-width:670px; }
 th, td { padding:13px 14px; text-align:left; border-bottom:1px solid rgba(45,59,74,.72); font-size:12px; }
