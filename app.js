@@ -174,7 +174,7 @@ function handleAction(action) {
   if(action==='show-profile') showToast('Perfil administrador · prototipo');
 }
 
-function openModal(html, extra='') { const backdrop=$('#modal-backdrop'), modal=$('#modal'); modal.className=`modal ${extra}`; modal.innerHTML=html; backdrop.hidden=false; modal.querySelector('[data-close]')?.addEventListener('click',closeModal); }
+function openModal(html, extra='') { const backdrop=$('#modal-backdrop'), modal=$('#modal'); modal.className=`modal ${extra}`; modal.innerHTML=html; backdrop.hidden=false; modal.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',closeModal)); }
 function closeModal(){ $('#modal-backdrop').hidden=true; $('#modal').innerHTML=''; }
 function openImageModal(src,title){ openModal(`<button class="modal-close" data-close aria-label="Cerrar">×</button><img src="${src}" alt="${escapeHtml(title)}"><div class="help-text" style="padding:8px 4px">${escapeHtml(title)} · vista ampliada</div>`,'modal-image'); }
 
