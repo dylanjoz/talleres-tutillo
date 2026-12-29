@@ -1,53 +1,24 @@
-const STORE_KEY = 'talleres-tutillo-prototipo-v1';
+const STORE_KEY = 'talleres-tutillo-prototipo-v2';
 
-const serviceSeed = [
-  { id:'s1', name:'Cambio de aceite y filtros', category:'Mantenimiento', vehicles:['Automóvil','Motocicleta','Diésel','Línea pesada'], hours:0.7, price:13.30, icon:'🛢️' },
-  { id:'s2', name:'Afinación mayor', category:'Motor', vehicles:['Automóvil','Diésel'], hours:2, price:38, icon:'✨' },
-  { id:'s3', name:'Sistema de frenos', category:'Frenos', vehicles:['Automóvil','Motocicleta','Diésel','Línea pesada'], hours:1.5, price:28.50, icon:'🛑' },
-  { id:'s4', name:'Suspensión delantera', category:'Suspensión', vehicles:['Automóvil','Diésel','Línea pesada'], hours:3, price:57, icon:'🔧' },
-  { id:'s5', name:'Suspensión trasera', category:'Suspensión', vehicles:['Automóvil','Diésel','Línea pesada'], hours:2.5, price:47.50, icon:'⚙️' },
-  { id:'s6', name:'Revisión general completa', category:'Diagnóstico', vehicles:['Automóvil','Motocicleta','Diésel','Línea pesada'], hours:4, price:76, icon:'⚙️' },
-  { id:'s7', name:'Banda de distribución + tensores', category:'Motor', vehicles:['Automóvil','Diésel'], hours:4.5, price:85.50, icon:'⏱️' },
-  { id:'s8', name:'Diagnóstico con escáner', category:'Diagnóstico', vehicles:['Automóvil','Diésel','Línea pesada'], hours:1, price:19, icon:'💻' },
-  { id:'s9', name:'Alineación y balanceo', category:'Dirección', vehicles:['Automóvil','Diésel','Línea pesada'], hours:1.2, price:22.80, icon:'⚖️' },
-  { id:'s10', name:'Embrague completo', category:'Motor', vehicles:['Automóvil','Diésel','Línea pesada'], hours:6, price:114, icon:'🔩' },
-  { id:'s11', name:'Sistema de enfriamiento', category:'Motor', vehicles:['Automóvil','Motocicleta','Diésel'], hours:2, price:38, icon:'🌡️' },
-  { id:'s12', name:'Batería y sistema eléctrico', category:'Electricidad', vehicles:['Automóvil','Motocicleta','Diésel','Línea pesada'], hours:1, price:19, icon:'🔋' },
-  { id:'s13', name:'Aire acondicionado', category:'Climatización', vehicles:['Automóvil','Diésel'], hours:1.5, price:28.50, icon:'❄️' },
-  { id:'s14', name:'Hora adicional', category:'Mano de obra', vehicles:['Automóvil','Motocicleta','Diésel','Línea pesada'], hours:1, price:19, icon:'⏰' }
-];
+const serviceSeed = [];
 
 const placeholderSvg = (label, color) => `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#182839"/><stop offset="1" stop-color="${color}"/></linearGradient></defs><rect width="720" height="480" fill="url(#g)"/><circle cx="580" cy="86" r="150" fill="rgba(255,255,255,.08)"/><circle cx="110" cy="390" r="180" fill="rgba(255,255,255,.04)"/><text x="360" y="228" fill="white" font-family="Arial" font-size="36" font-weight="700" text-anchor="middle">${label}</text><text x="360" y="272" fill="#d7e4f1" font-family="Arial" font-size="17" text-anchor="middle">Foto de muestra</text></svg>`)}`;
 
 const initialState = {
   view: 'dashboard',
-  settings: { workshop:'Talleres Tutillo', phone:'099 000 0000', city:'Ecuador', address:'', taxId:'', currency:'USD', laborRate:19, margin:20, bank:'Banco Pichincha', accountHolder:'Pedro Tutillo', account:'Datos de prueba', accountType:'Cuenta corriente', sync:true },
+  settings: { workshop:'Talleres Tutillo', phone:'', city:'', address:'', taxId:'', currency:'USD', laborRate:'', margin:'', bank:'Banco Pichincha', accountHolder:'Pedro Tutillo', account:'', accountType:'Cuenta corriente', sync:true },
   services: serviceSeed,
-  parts: [
-    { id:'p1', name:'Pastillas de freno delanteras', brand:'Bosch', code:'PF-204', cost:34, price:40.80, stock:4, min:2, category:'Frenos', vehicles:['Automóvil'], image:placeholderSvg('PASTILLAS', '#a23c27') },
-    { id:'p2', name:'Filtro de aceite', brand:'Mann Filter', code:'OF-118', cost:8, price:9.60, stock:12, min:4, category:'Mantenimiento', vehicles:['Automóvil','Diésel'], image:placeholderSvg('FILTRO', '#2d6d9d') },
-    { id:'p3', name:'Batería 12V 65Ah', brand:'Bosch', code:'BAT-65', cost:86, price:103.20, stock:2, min:2, category:'Electricidad', vehicles:['Automóvil','Diésel'], image:placeholderSvg('BATERÍA', '#7e5b26') },
-    { id:'p4', name:'Kit de embrague', brand:'Valeo', code:'K-778', cost:180, price:216, stock:1, min:1, category:'Motor', vehicles:['Automóvil','Diésel'], image:placeholderSvg('EMBRAGUE', '#594a86') },
-    { id:'p5', name:'Aceite sintético 5W-30', brand:'Castrol', code:'A-530', cost:29, price:34.80, stock:8, min:3, category:'Mantenimiento', vehicles:['Automóvil','Motocicleta'], image:placeholderSvg('ACEITE', '#27705c') },
-    { id:'p6', name:'Sensor de temperatura', brand:'Denso', code:'ST-22', cost:24, price:28.80, stock:0, min:1, category:'Motor', vehicles:['Automóvil'], image:placeholderSvg('SENSOR', '#6e435b') }
-  ],
-  history: [
-    { id:'TT-0003', client:'Carlos Mena', vehicle:'Chevrolet D-Max 2018', total:286.40, status:'paid', date:'12 dic 2026', payment:'Transferencia' },
-    { id:'TT-0002', client:'María Viteri', vehicle:'Kia Sportage 2020', total:118.50, status:'pending', date:'11 dic 2026', payment:'Pendiente' },
-    { id:'TT-0001', client:'Luis Tutillo', vehicle:'Toyota Yaris 2015', total:76, status:'draft', date:'10 dic 2026', payment:'Borrador' }
-  ],
-  jobs: [
-    { id:'OT-0003', client:'Carlos Mena', vehicle:'Chevrolet D-Max 2018', status:'ready', assigned:'Pedro Tutillo', date:'12 dic 2026', updated:'Diagnóstico terminado; pendiente de entrega.', events:[{date:'12 dic 2026 · 10:40', title:'Trabajo listo', detail:'Se completó el cambio de pastillas delanteras.'},{date:'11 dic 2026 · 16:20', title:'Reparación en proceso', detail:'Se desmontó el sistema de frenos y se verificó el desgaste.'},{date:'11 dic 2026 · 09:10', title:'Vehículo recibido', detail:'Cliente dejó el vehículo para revisión de frenos.'}] },
-    { id:'OT-0002', client:'María Viteri', vehicle:'Kia Sportage 2020', status:'progress', assigned:'Jefe de taller', date:'11 dic 2026', updated:'Esperando autorización para comprar un repuesto.', events:[{date:'11 dic 2026 · 14:05', title:'Diagnóstico iniciado', detail:'Se revisó suspensión delantera y se tomaron fotografías.'},{date:'11 dic 2026 · 08:30', title:'Vehículo recibido', detail:'Cliente reporta ruido en la parte delantera.'}] },
-    { id:'OT-0001', client:'Luis Tutillo', vehicle:'Toyota Yaris 2015', status:'received', assigned:'Por asignar', date:'10 dic 2026', updated:'Pendiente de inspección inicial.', events:[{date:'10 dic 2026 · 11:15', title:'Vehículo recibido', detail:'Se registró el ingreso del vehículo al taller.'}] }
-  ],
-  quote: { client:'', whatsapp:'', address:'', vehicleType:'Automóvil', model:'', plate:'', mileage:'', hybrid:false, serviceIds:[], parts:[], notes:'', payment:'Pendiente' },
+  parts: [],
+  history: [],
+  jobs: [],
+  quote: { client:'', whatsapp:'', address:'', vehicleType:'Carro', model:'', plate:'', mileage:'', hybrid:false, serviceIds:[], parts:[], notes:'', payment:'Pendiente' },
   servicesFilter: 'Todos',
   partsSearch: '',
   partsFilter: 'Todos',
   quoteServiceFilter: 'Todos',
   jobsSearch: '',
-  jobsFilter: 'Todos'
+  jobsFilter: 'Todos',
+  jobsDate: ''
 };
 
 let state = loadState();
@@ -59,7 +30,7 @@ function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY));
     if (!saved) return structuredClone(initialState);
-    return { ...structuredClone(initialState), ...saved, settings:{...initialState.settings, ...(saved.settings || {})}, quote:{...initialState.quote, ...(saved.quote || {})}, services:saved.services?.length ? saved.services : structuredClone(serviceSeed), parts:saved.parts?.length ? saved.parts : structuredClone(initialState.parts), history:saved.history || [], jobs:saved.jobs || structuredClone(initialState.jobs) };
+    return { ...structuredClone(initialState), ...saved, settings:{...initialState.settings, ...(saved.settings || {})}, quote:{...initialState.quote, ...(saved.quote || {})}, services:saved.services || structuredClone(serviceSeed), parts:saved.parts || structuredClone(initialState.parts), history:saved.history || [], jobs:saved.jobs || structuredClone(initialState.jobs) };
   } catch { return structuredClone(initialState); }
 }
 function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
@@ -73,7 +44,7 @@ function quoteTotals() { const labor=selectedServices().reduce((sum,s)=>sum+(Num
 function render() {
   document.querySelectorAll('[data-view]').forEach(el=>el.classList.toggle('active', el.dataset.view===state.view));
   const content=$('#app-content');
-  const views={dashboard:renderDashboard, quote:renderQuote, services:renderServices, parts:renderParts, jobs:renderJobs, history:renderHistory, settings:renderSettings};
+  const views={dashboard:renderDashboard, quote:renderQuoteV2, services:renderServicesV2, parts:renderPartsV2, jobs:renderJobsV2, history:renderHistory, settings:renderSettings};
   content.innerHTML=(views[state.view] || renderDashboard)();
   bindContentEvents();
   document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>setView(el.dataset.view));
@@ -83,10 +54,10 @@ function render() {
 function pageHeading(eyebrow, title, description, actions='') { return `<div class="view-heading"><div class="heading-copy"><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p>${description}</p></div><div class="button-row">${actions}</div></div>`; }
 
 function renderDashboard() {
-  const total=state.history.reduce((sum,x)=>sum+x.total,0); const paid=state.history.filter(x=>x.status==='paid').reduce((sum,x)=>sum+x.total,0); const low=state.parts.filter(p=>p.stock<=p.min); const activeJobs=state.jobs.filter(x=>x.status!=='ready'&&x.status!=='delivered').length;
+  const paid=state.history.filter(x=>x.status==='paid').reduce((sum,x)=>sum+x.total,0); const low=state.parts.filter(p=>p.stock<=p.min); const activeJobs=state.jobs.filter(x=>x.status!=='ready'&&x.status!=='delivered').length;
   return pageHeading('Talleres Tutillo · Resumen','Buenos días, administrador','Ten el taller organizado y cotiza en pocos pasos.','<button class="button primary" data-view-action="quote">+ Nueva cotización</button>')+
-  `<div class="stats-grid"><div class="stat-card"><div class="stat-label">Cotizaciones este mes</div><div class="stat-value">${state.history.length}</div><div class="stat-note good">↑ 12% frente al mes anterior</div></div><div class="stat-card"><div class="stat-label">Trabajos activos</div><div class="stat-value">${activeJobs}</div><div class="stat-note">En seguimiento</div></div><div class="stat-card"><div class="stat-label">Ingresos registrados</div><div class="stat-value">${money(paid)}</div><div class="stat-note">Pagos confirmados</div></div><div class="stat-card"><div class="stat-label">Stock por revisar</div><div class="stat-value">${low.length}</div><div class="stat-note ${low.length?'':'good'}">${low.length?'Repuestos en nivel mínimo':'Todo en orden'}</div></div></div>
-  <div class="dashboard-grid"><section class="card"><div class="section-head"><div><h2>Trabajos recientes</h2><p>Consulta en qué etapa está cada vehículo.</p></div><button class="button ghost" data-view-action="jobs">Ver bitácora</button></div><div class="mini-list">${state.jobs.slice(0,4).map(row=>`<div class="mini-row"><div class="mini-row-main"><div class="mini-title">${escapeHtml(row.id)} · ${escapeHtml(row.client)}</div><div class="mini-meta">${escapeHtml(row.vehicle)} · ${escapeHtml(row.updated)}</div></div><div><span class="status ${row.status}">${jobStatusLabel(row.status)}</span></div></div>`).join('')}</div></section><section class="card"><div class="section-head"><div><h2>Acciones rápidas</h2><p>Lo más usado durante el día.</p></div></div><div class="quick-grid"><button class="quick-action" data-view-action="quote"><span class="quick-icon">▣</span><span class="quick-title">Cotizar trabajo</span><span class="quick-desc">Cliente, vehículo y servicios</span></button><button class="quick-action" data-view-action="jobs"><span class="quick-icon">◷</span><span class="quick-title">Actualizar bitácora</span><span class="quick-desc">Estado, fotos y notas del vehículo</span></button><button class="quick-action" data-view-action="parts"><span class="quick-icon">▤</span><span class="quick-title">Ver repuestos</span><span class="quick-desc">Fotos, precios y stock</span></button><button class="quick-action" data-view-action="settings"><span class="quick-icon">⌘</span><span class="quick-title">Configurar taller</span><span class="quick-desc">Datos, moneda y pagos</span></button></div></section></div>`;
+  `<div class="stats-grid"><div class="stat-card"><div class="stat-label">Cotizaciones registradas</div><div class="stat-value">${state.history.length}</div><div class="stat-note">Registros guardados</div></div><div class="stat-card"><div class="stat-label">Trabajos activos</div><div class="stat-value">${activeJobs}</div><div class="stat-note">En seguimiento</div></div><div class="stat-card"><div class="stat-label">Ingresos registrados</div><div class="stat-value">${money(paid)}</div><div class="stat-note">Pagos confirmados</div></div><div class="stat-card"><div class="stat-label">Stock por revisar</div><div class="stat-value">${low.length}</div><div class="stat-note ${low.length?'':'good'}">${low.length?'Repuestos en nivel mínimo':'Todo en orden'}</div></div></div>
+  <div class="dashboard-grid"><section class="card"><div class="section-head"><div><h2>Trabajos recientes</h2><p>Consulta en qué etapa está cada carro.</p></div><button class="button ghost" data-view-action="jobs">Ver bitácora</button></div><div class="mini-list">${state.jobs.length?state.jobs.slice(0,4).map(row=>`<div class="mini-row"><div class="mini-row-main"><div class="mini-title">${escapeHtml(row.id)} · ${escapeHtml(row.client)}</div><div class="mini-meta">${escapeHtml(row.vehicle)} · ${escapeHtml(row.updated)}</div></div><div><span class="status ${row.status}">${jobStatusLabel(row.status)}</span></div></div>`).join(''):'<div class="empty">Aún no hay trabajos registrados.</div>'}</div></section><section class="card"><div class="section-head"><div><h2>Acciones rápidas</h2><p>Lo más usado durante el día.</p></div></div><div class="quick-grid"><button class="quick-action" data-view-action="quote"><span class="quick-icon">▣</span><span class="quick-title">Cotizar trabajo</span><span class="quick-desc">Cliente, carro y servicios</span></button><button class="quick-action" data-view-action="jobs"><span class="quick-icon">◷</span><span class="quick-title">Actualizar bitácora</span><span class="quick-desc">Estado, fotos y notas del carro</span></button><button class="quick-action" data-view-action="parts"><span class="quick-icon">▤</span><span class="quick-title">Ver repuestos</span><span class="quick-desc">Fotos y stock</span></button><button class="quick-action" data-view-action="settings"><span class="quick-icon">⌘</span><span class="quick-title">Configurar taller</span><span class="quick-desc">Datos, moneda y pagos</span></button></div></section></div>`;
 }
 
 function renderQuote() {
@@ -101,11 +72,42 @@ function renderQuote() {
   <aside class="quote-side"><section class="card"><div class="section-head"><div><h2>Resumen</h2><p>${selected.length+selectedP.length} conceptos agregados</p></div><span class="status draft">Borrador</span></div><div class="quote-items">${selected.map(s=>`<div class="quote-item"><div class="quote-item-info"><div class="quote-item-name">${escapeHtml(s.name)}</div><div class="quote-item-meta">${s.hours} h de mano de obra</div></div><div class="quote-item-right"><strong>${money(s.hours*state.settings.laborRate)}</strong><button class="remove-item" data-remove-service="${s.id}">×</button></div></div>`).join('')}${selectedP.map(item=>`<div class="quote-item"><div class="quote-item-info"><div class="quote-item-name">${escapeHtml(item.part.name)}</div><div class="quote-item-meta">${item.quantity} × ${money(item.price)}</div></div><div class="quote-item-right"><strong>${money(item.price*item.quantity)}</strong><button class="remove-item" data-remove-part="${item.id}">×</button></div></div>`).join('')}${!selected.length&&!selectedP.length?'<div class="empty">Todavía no agregas servicios ni repuestos.</div>':''}</div><div class="summary-lines"><div class="summary-line"><span>Mano de obra</span><strong>${money(totals.labor*(state.quote.hybrid?1.3:1))}</strong></div><div class="summary-line"><span>Repuestos</span><strong>${money(totals.parts)}</strong></div><div class="summary-line total"><span>Total estimado</span><strong>${money(totals.labor*(state.quote.hybrid?1.3:1)+totals.parts)}</strong></div></div><button class="button primary" style="width:100%" data-action="preview-quote">Ver cotización</button><button class="button" style="width:100%;margin-top:8px" data-action="save-quote">Guardar borrador</button></section><section class="card" style="margin-top:14px"><div class="section-head"><div><h2>Pago</h2><p>Se definirá con tu padre.</p></div></div><select data-quote-field="payment"><option ${state.quote.payment==='Pendiente'?'selected':''}>Pendiente</option><option ${state.quote.payment==='Transferencia'?'selected':''}>Transferencia</option><option ${state.quote.payment==='Efectivo'?'selected':''}>Efectivo</option></select><div class="help-text" style="margin-top:9px">En la siguiente fase podemos mostrar datos del Banco Pichincha, QR y comprobante.</div></section></aside></div>`;
 }
 
+function renderQuoteV2() {
+  const totals=quoteTotals();
+  const selected=selectedServices();
+  const selectedP=selectedParts();
+  const visibleServices=state.services.filter(s=>state.quoteServiceFilter==='Todos'||s.category===state.quoteServiceFilter).slice(0,8);
+  const cats=['Todos', ...new Set(state.services.map(s=>s.category))];
+  const laborLabel=state.settings.laborRate ? money(state.settings.laborRate) : 'por definir';
+  return pageHeading('Cotización nueva','Cotizar un trabajo','Registra un carro, agrega los servicios y repuestos cuando estén definidos.','<button class="button ghost" data-action="reset-quote">Limpiar</button>')+
+  `<div class="quote-layout"><div>
+    <section class="card"><div class="step-title"><span class="step-number">1</span><div><h2>Cliente y carro</h2><div class="help-text">Estos datos aparecerán en el PDF y en el enlace del cliente.</div></div></div><div class="form-grid"><div class="field"><label>Nombre del cliente</label><input data-quote-field="client" value="${escapeHtml(state.quote.client)}" placeholder="Nombre del cliente"></div><div class="field"><label>WhatsApp</label><input data-quote-field="whatsapp" value="${escapeHtml(state.quote.whatsapp)}" placeholder="09 9999 9999"></div><div class="field full"><label>Dirección (opcional)</label><input data-quote-field="address" value="${escapeHtml(state.quote.address)}" placeholder="Calle y ciudad"></div></div>
+    <div class="step-title" style="margin-top:22px"><span class="step-number">2</span><div><h2>Datos del carro</h2><div class="help-text">Esta versión está enfocada únicamente en carros.</div></div></div><div class="form-grid" style="margin-top:14px"><div class="field full"><label>Marca, modelo y año</label><input data-quote-field="model" value="${escapeHtml(state.quote.model)}" placeholder="Ej: Chevrolet D-Max 2018"></div><div class="field"><label>Placa</label><input data-quote-field="plate" value="${escapeHtml(state.quote.plate)}" placeholder="ABC-1234"></div><div class="field"><label>Kilometraje</label><input data-quote-field="mileage" value="${escapeHtml(state.quote.mileage)}" placeholder="Ej: 85.000 km"></div></div></section>
+    <section class="card" style="margin-top:18px"><div class="step-title"><span class="step-number">3</span><div><h2>Mano de obra</h2><div class="help-text">Toca un servicio para agregarlo. Hora técnica: ${laborLabel}.</div></div></div><div class="category-tabs">${cats.map(c=>`<button class="filter-button ${state.quoteServiceFilter===c?'active':''}" data-quote-category="${c}">${c}</button>`).join('')}</div><div class="catalog-grid">${visibleServices.length?visibleServices.map(s=>`<button class="catalog-item ${state.quote.serviceIds.includes(s.id)?'selected':''}" data-service-id="${s.id}"><div class="catalog-icon">${s.icon}</div><div class="catalog-name">${escapeHtml(s.name)}</div><div class="catalog-meta">${s.hours} h · valor por definir</div></button>`).join(''):'<div class="empty">Aún no hay servicios. Puedes agregarlos desde Catálogo.</div>'}</div></section>
+    <section class="card" style="margin-top:18px"><div class="step-title"><span class="step-number">4</span><div><h2>Repuestos</h2><div class="help-text">Selecciona los repuestos que usarás en el carro.</div></div></div><div class="catalog-grid">${state.parts.length?state.parts.slice(0,6).map(p=>`<button class="catalog-item ${selectedP.some(i=>i.id===p.id)?'selected':''}" data-part-id="${p.id}" ${p.stock===0?'disabled':''}><div class="catalog-icon">${p.stock===0?'⛔':'🔩'}</div><div class="catalog-name">${escapeHtml(p.name)}</div><div class="catalog-meta">Stock: ${p.stock}</div></button>`).join(''):'<div class="empty">Aún no hay repuestos en el catálogo.</div>'}</div><button class="button ghost" style="margin-top:12px" data-view-action="parts">Administrar catálogo de repuestos →</button></section>
+    <section class="card" style="margin-top:18px"><div class="field"><label>Notas para el cliente</label><textarea data-quote-field="notes" placeholder="Escribe aquí una observación del trabajo.">${escapeHtml(state.quote.notes)}</textarea></div></section>
+  </div><aside class="quote-side"><section class="card"><div class="section-head"><div><h2>Resumen</h2><p>${selected.length+selectedP.length} conceptos agregados</p></div><span class="status draft">Borrador</span></div><div class="quote-items">${selected.map(s=>`<div class="quote-item"><div class="quote-item-info"><div class="quote-item-name">${escapeHtml(s.name)}</div><div class="quote-item-meta">${s.hours} h de mano de obra</div></div><div class="quote-item-right"><strong>Por definir</strong><button class="remove-item" data-remove-service="${s.id}">×</button></div></div>`).join('')}${selectedP.map(item=>`<div class="quote-item"><div class="quote-item-info"><div class="quote-item-name">${escapeHtml(item.part.name)}</div><div class="quote-item-meta">${item.quantity} unidad(es)</div></div><div class="quote-item-right"><strong>Por definir</strong><button class="remove-item" data-remove-part="${item.id}">×</button></div></div>`).join('')}${!selected.length&&!selectedP.length?'<div class="empty">Todavía no agregas servicios ni repuestos.</div>':''}</div><div class="summary-lines"><div class="summary-line"><span>Mano de obra</span><strong>${money(totals.labor)}</strong></div><div class="summary-line"><span>Repuestos</span><strong>${money(totals.parts)}</strong></div><div class="summary-line total"><span>Total estimado</span><strong>${money(totals.total)}</strong></div></div><button class="button primary" style="width:100%" data-action="preview-quote">Ver cotización</button><button class="button" style="width:100%;margin-top:8px" data-action="save-quote">Guardar borrador</button></section><section class="card" style="margin-top:14px"><div class="section-head"><div><h2>Pago</h2><p>Se definirá con tu padre.</p></div></div><select data-quote-field="payment"><option ${state.quote.payment==='Pendiente'?'selected':''}>Pendiente</option><option ${state.quote.payment==='Transferencia'?'selected':''}>Transferencia</option><option ${state.quote.payment==='Efectivo'?'selected':''}>Efectivo</option></select><div class="help-text" style="margin-top:9px">En la siguiente fase podemos mostrar datos del Banco Pichincha, QR y comprobante.</div></section></aside></div>`;
+}
+
+function renderServicesV2() {
+  const cats=['Todos', ...new Set(state.services.map(s=>s.category))];
+  const visible=state.services.filter(s=>state.servicesFilter==='Todos'||s.category===state.servicesFilter);
+  return pageHeading('Catálogo','Servicios para carros','Agrega los trabajos que realiza el taller. Los valores se pueden definir después.','<button class="button primary" data-action="new-service">+ Nuevo servicio</button>')+
+  `<section class="card"><div class="toolbar"><div class="filter-row">${cats.map(c=>`<button class="filter-button ${state.servicesFilter===c?'active':''}" data-service-filter="${c}">${c}</button>`).join('')}</div><span class="help-text">${visible.length} servicios</span></div><div class="table-wrap"><table><thead><tr><th>Servicio</th><th>Categoría</th><th>Aplicación</th><th>Tiempo</th><th></th></tr></thead><tbody>${visible.map(s=>`<tr><td><strong>${s.icon} ${escapeHtml(s.name)}</strong></td><td>${escapeHtml(s.category)}</td><td>Carros</td><td>${s.hours} h</td><td><button class="button" data-edit-service="${s.id}">Editar</button></td></tr>`).join('')}</tbody></table></div>${!visible.length?'<div class="empty">Aún no hay servicios registrados.</div>':''}</section>`;
+}
+
 function renderServices() {
   const cats=['Todos', ...new Set(state.services.map(s=>s.category))];
   const visible=state.services.filter(s=>state.servicesFilter==='Todos'||s.category===state.servicesFilter);
   return pageHeading('Catálogo','Servicios del taller','Define tiempos estándar y precios de mano de obra para cotizar más rápido.','<button class="button primary" data-action="new-service">+ Nuevo servicio</button>')+
   `<section class="card"><div class="toolbar"><div class="filter-row">${cats.map(c=>`<button class="filter-button ${state.servicesFilter===c?'active':''}" data-service-filter="${c}">${c}</button>`).join('')}</div><span class="help-text">${visible.length} servicios</span></div><div class="table-wrap"><table><thead><tr><th>Servicio</th><th>Categoría</th><th>Vehículos</th><th>Tiempo</th><th>Precio mano de obra</th><th></th></tr></thead><tbody>${visible.map(s=>`<tr><td><strong>${s.icon} ${escapeHtml(s.name)}</strong></td><td>${escapeHtml(s.category)}</td><td>${s.vehicles.join(', ')}</td><td>${s.hours} h</td><td><strong>${money(s.hours*state.settings.laborRate)}</strong></td><td><button class="button" data-edit-service="${s.id}">Editar</button></td></tr>`).join('')}</tbody></table></div></section>`;
+}
+
+function renderPartsV2() {
+  const visible=state.parts.filter(p=>(state.partsFilter==='Todos'||p.category===state.partsFilter)&&(p.name+' '+p.brand+' '+p.code).toLowerCase().includes(state.partsSearch.toLowerCase()));
+  const cats=['Todos', ...new Set(state.parts.map(p=>p.category))];
+  return pageHeading('Inventario','Repuestos para carros','Guarda las fotos y el stock de cada repuesto.','<button class="button primary" data-action="new-part">+ Agregar repuesto</button>')+
+  `<div class="toolbar"><div class="search-wrap"><span class="search-icon">⌕</span><input id="parts-search" value="${escapeHtml(state.partsSearch)}" placeholder="Buscar repuesto, marca o código..."></div><div class="filter-row">${cats.map(c=>`<button class="filter-button ${state.partsFilter===c?'active':''}" data-parts-filter="${c}">${c}</button>`).join('')}</div></div><div class="parts-grid">${visible.map(p=>`<article class="card part-card"><div class="part-photo" data-zoom-image="${p.image}" data-zoom-title="${escapeHtml(p.name)}"><img src="${p.image}" alt="${escapeHtml(p.name)}"><span class="zoom-hint">⌕ Zoom</span></div><div class="part-body"><div class="part-top"><div><div class="part-title">${escapeHtml(p.name)}</div><div class="part-brand">${escapeHtml(p.brand)}${p.code?` · ${escapeHtml(p.code)}`:''}</div></div></div><div class="part-meta"><span>Carro</span><span class="stock ${p.stock<=p.min?'low':''} ${p.stock===0?'out':''}">${p.stock===0?'Agotado':`${p.stock} en stock`}</span></div><div class="part-actions"><button class="button" data-adjust-stock="${p.id}" data-delta="-1">−</button><button class="button" data-edit-part="${p.id}">Editar</button><button class="button" data-delete-part="${p.id}">Borrar</button><button class="button" data-adjust-stock="${p.id}" data-delta="1">+</button></div></div></article>`).join('')}</div>${!visible.length?'<div class="card empty">Aún no hay repuestos registrados.</div>':''}`;
 }
 
 function renderParts() {
@@ -116,6 +118,16 @@ function renderParts() {
 }
 
 function jobStatusLabel(status) { return ({received:'Recibido',diagnosis:'Diagnosticando',progress:'En reparación',ready:'Listo para entregar',delivered:'Entregado'})[status] || status; }
+
+function renderJobsV2() {
+  const q=(state.jobsSearch||'').toLowerCase();
+  const filter=state.jobsFilter||'Todos';
+  const dateFilter=state.jobsDate||'';
+  const visible=state.jobs.filter(j=>(filter==='Todos'||jobStatusLabel(j.status)===filter)&&(!dateFilter||j.dateKey===dateFilter)&&(j.id+' '+j.client+' '+j.vehicle+' '+j.assigned).toLowerCase().includes(q));
+  const statuses=['Todos','Recibido','Diagnosticando','En reparación','Listo para entregar','Entregado'];
+  return pageHeading('Seguimiento','Trabajos y bitácora','Consulta el avance de cada carro y filtra las entradas por fecha.','<button class="button primary" data-action="new-job">+ Nuevo trabajo</button>')+
+  `<section class="card"><div class="toolbar"><div class="search-wrap"><span class="search-icon">⌕</span><input id="jobs-search" value="${escapeHtml(state.jobsSearch||'')}" placeholder="Buscar por cliente, carro u orden..."></div><div class="date-filter"><label for="jobs-date">Fecha</label><input id="jobs-date" type="date" value="${escapeHtml(dateFilter)}"><button class="button ghost" data-action="clear-job-date">Limpiar fecha</button></div></div><div class="filter-row" style="margin-bottom:16px">${statuses.map(s=>`<button class="filter-button ${(filter===s)?'active':''}" data-job-filter="${s}">${s}</button>`).join('')}</div><div class="job-grid">${visible.map(j=>`<article class="card job-card">${j.cover?`<div class="job-cover"><img src="${j.cover}" alt="Foto de ${escapeHtml(j.vehicle)}"></div>`:'<div class="job-cover job-cover-empty">🚗</div>'}<div class="job-card-head"><div><div class="eyebrow">${escapeHtml(j.id)}</div><h2>${escapeHtml(j.client)}</h2><p>${escapeHtml(j.vehicle)}</p></div><span class="status ${j.status}">${jobStatusLabel(j.status)}</span></div><div class="job-meta"><span>Responsable: <strong>${escapeHtml(j.assigned)}</strong></span><span>${escapeHtml(j.date)}</span></div><div class="job-update"><strong>Última actualización</strong><span>${escapeHtml(j.updated)}</span></div><button class="button primary" data-view-job="${j.id}">Ver bitácora</button></article>`).join('')}</div>${!visible.length?'<div class="empty">Aún no hay bitácoras para mostrar con estos filtros.</div>':''}</section>`;
+}
 
 function renderJobs() {
   const q=(state.jobsSearch||'').toLowerCase();
@@ -152,11 +164,13 @@ function bindContentEvents() {
   $('#parts-search')?.addEventListener('input', e=>{state.partsSearch=e.target.value; render(); const input=$('#parts-search'); input.focus(); input.setSelectionRange(input.value.length,input.value.length);});
   document.querySelectorAll('[data-adjust-stock]').forEach(el=>el.onclick=()=>{ const p=state.parts.find(x=>x.id===el.dataset.adjustStock); p.stock=Math.max(0,p.stock+Number(el.dataset.delta)); saveState(); showToast('Stock actualizado'); render(); });
   document.querySelectorAll('[data-edit-part]').forEach(el=>el.onclick=()=>openPartModal(el.dataset.editPart));
-  document.querySelectorAll('[data-edit-service]').forEach(el=>el.onclick=()=>openServiceModal(el.dataset.editService));
+  document.querySelectorAll('[data-delete-part]').forEach(el=>el.onclick=()=>{ const part=state.parts.find(x=>x.id===el.dataset.deletePart); if(!part||!window.confirm(`¿Borrar el repuesto "${part.name}"?`)) return; state.parts=state.parts.filter(x=>x.id!==part.id); state.quote.parts=state.quote.parts.filter(x=>x.id!==part.id); saveState(); render(); showToast('Repuesto borrado'); });
+  document.querySelectorAll('[data-edit-service]').forEach(el=>el.onclick=()=>openServiceModalV2(el.dataset.editService));
   document.querySelectorAll('[data-job-filter]').forEach(el=>el.onclick=()=>{state.jobsFilter=el.dataset.jobFilter; render();});
-  document.querySelectorAll('[data-view-job]').forEach(el=>el.onclick=()=>openJobModal(el.dataset.viewJob));
+  document.querySelectorAll('[data-view-job]').forEach(el=>el.onclick=()=>openJobModalV2(el.dataset.viewJob));
   $('#history-search')?.addEventListener('input', e=>{const q=e.target.value.toLowerCase(); document.querySelectorAll('#history-body tr').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));});
   $('#jobs-search')?.addEventListener('input', e=>{state.jobsSearch=e.target.value; render(); const input=$('#jobs-search'); input.focus(); input.setSelectionRange(input.value.length,input.value.length);});
+  $('#jobs-date')?.addEventListener('change', e=>{state.jobsDate=e.target.value; saveState(); render();});
   $('#modal-backdrop')?.addEventListener('click', e=>{if(e.target.id==='modal-backdrop') closeModal();});
   document.querySelectorAll('[data-action]').forEach(el=>el.onclick=()=>handleAction(el.dataset.action));
   document.querySelectorAll('[data-setting]').forEach(el=>{ const key=el.dataset.setting; const event=el.type==='checkbox'?'change':'input'; el.addEventListener(event,()=>{state.settings[key]=el.type==='checkbox'?el.checked:el.value;}); });
@@ -164,12 +178,13 @@ function bindContentEvents() {
 
 function handleAction(action) {
   if(action==='reset-quote'){ state.quote=structuredClone(initialState.quote); saveState(); render(); showToast('Cotización limpiada'); }
+  if(action==='clear-job-date'){ state.jobsDate=''; saveState(); render(); }
   if(action==='save-settings'){ saveState(); showToast('Configuración guardada'); }
   if(action==='save-quote'){ saveQuoteAsJob(); }
   if(action==='preview-quote') openQuoteModal();
   if(action==='new-part') openPartModal();
-  if(action==='new-service') openServiceModal();
-  if(action==='new-job') openJobModal();
+  if(action==='new-service') openServiceModalV2();
+  if(action==='new-job') openJobModalV2();
   if(action==='toggle-theme'){ document.documentElement.classList.toggle('dark-off'); showToast('Tema actualizado'); }
   if(action==='show-profile') showToast('Perfil administrador · prototipo');
 }
@@ -180,7 +195,7 @@ function openImageModal(src,title){ openModal(`<button class="modal-close" data-
 
 function saveQuoteAsJob(){
   const totals=quoteTotals();
-  const total=totals.labor*(state.quote.hybrid?1.3:1)+totals.parts;
+  const total=totals.total;
   const client=state.quote.client.trim()||'Cliente sin nombre';
   const vehicle=[state.quote.model,state.quote.plate].filter(Boolean).join(' · ')||state.quote.vehicleType;
   const next=state.history.reduce((max,row)=>Math.max(max,Number(String(row.id).replace(/\D/g,''))||0),0)+1;
@@ -188,8 +203,18 @@ function saveQuoteAsJob(){
   const jobId=`OT-${String(next).padStart(4,'0')}`;
   const date=new Intl.DateTimeFormat('es-EC',{day:'2-digit',month:'short',year:'numeric'}).format(new Date());
   state.history.unshift({id,client,vehicle,total,status:'draft',date,payment:state.quote.payment});
-  state.jobs.unshift({id:jobId,client,vehicle,status:'received',assigned:'Por asignar',date,updated:'Borrador creado; pendiente de inspección inicial.',events:[{date:`${date} · ahora`,title:'Trabajo creado',detail:'Se guardó una nueva cotización como borrador.'}]});
+  state.jobs.unshift({id:jobId,client,vehicle,status:'received',assigned:'Por asignar',date,dateKey:new Date().toISOString().slice(0,10),cover:'',updated:'Borrador creado; pendiente de inspección inicial.',events:[{date:`${date} · ahora`,title:'Trabajo creado',detail:'Se guardó una nueva cotización como borrador.'}]});
   saveState(); state.view='jobs'; render(); showToast(`${jobId} guardado en trabajos`);
+}
+
+function openJobModalV2(id=''){
+  const existing=id?state.jobs.find(j=>j.id===id):null;
+  const job=existing||{id:'',client:'',vehicle:'',status:'received',assigned:'Por asignar',dateKey:new Date().toISOString().slice(0,10),updated:'',cover:'',events:[]};
+  const timeline=job.events?.length?job.events.map(e=>`<div class="timeline-item"><div class="timeline-dot"></div><div><strong>${escapeHtml(e.title)}</strong><div class="mini-meta">${escapeHtml(e.date)}</div><p>${escapeHtml(e.detail)}</p></div></div>`).join(''):'<div class="empty">Todavía no hay actualizaciones.</div>';
+  const cover=job.cover||'';
+  openModal(`<div class="modal-head"><div><div class="eyebrow">${id?'Bitácora del carro':'Nueva bitácora'}</div><h2>${id?escapeHtml(job.id):'Registrar carro'}</h2><div class="help-text">Guarda el estado, una foto de portada y las notas del trabajo.</div></div><button class="modal-close" data-close>×</button></div><form id="job-form-v2"><div class="form-grid"><div class="field"><label>Cliente</label><input name="client" required value="${escapeHtml(job.client)}" placeholder="Nombre del cliente"></div><div class="field"><label>Carro</label><input name="vehicle" required value="${escapeHtml(job.vehicle)}" placeholder="Marca, modelo y año"></div><div class="field"><label>Estado</label><select name="status">${[['received','Recibido'],['diagnosis','Diagnosticando'],['progress','En reparación'],['ready','Listo para entregar'],['delivered','Entregado']].map(([v,l])=>`<option value="${v}" ${job.status===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="field"><label>Responsable</label><input name="assigned" value="${escapeHtml(job.assigned)}" placeholder="Jefe o empleado"></div><div class="field full"><label>Foto del carro</label><label class="upload-drop">📷 Selecciona una foto para la portada<input id="job-photo-input-v2" type="file" accept="image/*"></label><div class="job-photo-preview"><img id="job-preview-img-v2" src="${cover||placeholderSvg('CARRO','#3b556f')}" alt="Portada del carro"></div></div><div class="field full"><label>Nueva actualización</label><textarea name="note" placeholder="Ej: Se encontró desgaste en la pastilla delantera derecha."></textarea></div></div><div class="section-head" style="margin-top:20px"><div><h3>Bitácora</h3><p>Las actualizaciones quedarán ordenadas en este trabajo.</p></div></div><div class="timeline">${timeline}</div><div class="modal-actions"><button type="button" class="button" data-close>Cancelar</button><button class="button primary">${id?'Guardar actualización':'Crear trabajo'}</button></div></form>`);
+  $('#job-photo-input-v2').onchange=e=>{const file=e.target.files?.[0];if(file){const reader=new FileReader();reader.onload=ev=>{$('#job-preview-img-v2').src=ev.target.result;$('#job-preview-img-v2').dataset.newImage=ev.target.result;};reader.readAsDataURL(file);}};
+  $('#job-form-v2').onsubmit=e=>{e.preventDefault(); const data=Object.fromEntries(new FormData(e.target)); const now=new Intl.DateTimeFormat('es-EC',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date()); const note=data.note.trim(); const newCover=$('#job-preview-img-v2').dataset.newImage||job.cover||''; if(id){job.client=data.client;job.vehicle=data.vehicle;job.status=data.status;job.assigned=data.assigned;job.cover=newCover;job.dateKey=job.dateKey||new Date().toISOString().slice(0,10);job.updated=note||`Estado actualizado a ${jobStatusLabel(data.status)}.`;if(note)job.events.unshift({date:now,title:jobStatusLabel(data.status),detail:note});state.jobs=state.jobs.map(x=>x.id===id?job:x);}else{const next=state.jobs.reduce((max,row)=>Math.max(max,Number(String(row.id).replace(/\D/g,''))||0),0)+1;const newJob={id:`OT-${String(next).padStart(4,'0')}`,client:data.client,vehicle:data.vehicle,status:data.status,assigned:data.assigned||'Por asignar',date:now.split(',')[0],dateKey:new Date().toISOString().slice(0,10),cover:newCover,updated:note||'Trabajo registrado; pendiente de inspección inicial.',events:[{date:now,title:'Carro recibido',detail:note||'Se registró el ingreso del carro al taller.'}]};state.jobs.unshift(newJob);}saveState();closeModal();render();showToast(id?'Bitácora actualizada':'Bitácora creada');};
 }
 
 function openJobModal(id=''){
@@ -201,7 +226,7 @@ function openJobModal(id=''){
 }
 
 function openQuoteModal(){
-  const totals=quoteTotals(); const labor=totals.labor*(state.quote.hybrid?1.3:1); const all=[...selectedServices().map(s=>({name:s.name, detail:`Mano de obra · ${s.hours} h`, amount:s.hours*state.settings.laborRate*(state.quote.hybrid?1.3:1)})), ...selectedParts().map(i=>({name:i.part.name, detail:`Repuesto · ${i.quantity} unidad(es)`, amount:i.price*i.quantity}))];
+  const totals=quoteTotals(); const labor=totals.labor; const all=[...selectedServices().map(s=>({name:s.name, detail:`Mano de obra · ${s.hours} h`, amount:s.hours*state.settings.laborRate})), ...selectedParts().map(i=>({name:i.part.name, detail:`Repuesto · ${i.quantity} unidad(es)`, amount:i.price*i.quantity}))];
   openModal(`<div class="modal-head"><div><div class="eyebrow">Vista previa</div><h2>Cotización de Talleres Tutillo</h2><div class="help-text">Lista para descargar como PDF o compartir por WhatsApp.</div></div><button class="modal-close" data-close>×</button></div><div class="quote-preview"><div class="quote-preview-header"><div><div class="brand-name">Talleres <span>Tutillo</span></div><div class="brand-subtitle">Cotización de servicio automotriz</div><div style="margin-top:12px;font-size:12px">Cliente: <strong>${escapeHtml(state.quote.client||'Sin nombre')}</strong><br>Vehículo: ${escapeHtml(state.quote.model||'Sin especificar')} · ${escapeHtml(state.quote.plate||'Sin placa')}</div></div><div><div style="font-size:11px;color:#596778">PROTOTIPO</div><div class="preview-total">${money(labor+totals.parts)}</div></div></div><table class="preview-table"><thead><tr><th>Concepto</th><th>Detalle</th><th style="text-align:right">Total</th></tr></thead><tbody>${all.length?all.map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.detail)}</td><td style="text-align:right">${money(x.amount)}</td></tr>`).join(''):'<tr><td colspan="3">Agrega servicios o repuestos para completar la cotización.</td></tr>'}</tbody></table><div style="margin-top:15px;text-align:right;font-weight:900;font-size:18px">Total: ${money(labor+totals.parts)}</div></div><div class="modal-actions"><button class="button" data-close>Cerrar</button><button class="button" data-action="mock-pdf">Descargar PDF</button><button class="button primary" data-action="mock-whatsapp">Enviar por WhatsApp</button></div>`);
   $('#modal').querySelectorAll('[data-action]').forEach(el=>el.onclick=()=>{showToast(el.dataset.action==='mock-pdf'?'PDF simulado listo para la siguiente versión':'Mensaje de WhatsApp preparado');});
 }
@@ -211,6 +236,12 @@ function openPartModal(id='') {
   openModal(`<div class="modal-head"><div><div class="eyebrow">Inventario</div><h2>${id?'Editar repuesto':'Agregar repuesto'}</h2><div class="help-text">Las fotos podrán abrirse con zoom en el catálogo.</div></div><button class="modal-close" data-close>×</button></div><form id="part-form"><div class="form-grid"><div class="field full"><label>Nombre del repuesto</label><input name="name" required value="${escapeHtml(part.name)}" placeholder="Ej: Pastillas de freno"></div><div class="field"><label>Marca</label><input name="brand" value="${escapeHtml(part.brand)}"></div><div class="field"><label>Código</label><input name="code" value="${escapeHtml(part.code)}"></div><div class="field"><label>Costo</label><input name="cost" type="number" step="0.01" value="${part.cost}"></div><div class="field"><label>Precio de venta</label><input name="price" type="number" step="0.01" value="${part.price}"></div><div class="field"><label>Stock actual</label><input name="stock" type="number" value="${part.stock}"></div><div class="field"><label>Stock mínimo</label><input name="min" type="number" value="${part.min}"></div><div class="field"><label>Categoría</label><select name="category">${['Mantenimiento','Frenos','Suspensión','Motor','Electricidad','Climatización'].map(c=>`<option ${part.category===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="field full"><label>Fotografía</label><label class="upload-drop">📷 Pulsa para subir una o más fotos<input id="part-photo-input" type="file" accept="image/*"></label><div class="photo-preview"><img id="part-preview-img" src="${part.image}" alt="Vista previa"></div></div></div><div class="modal-actions"><button type="button" class="button" data-close>Cancelar</button><button class="button primary">Guardar repuesto</button></div></form>`);
   $('#part-photo-input').onchange=e=>{const file=e.target.files?.[0];if(file){const reader=new FileReader();reader.onload=ev=>{$('#part-preview-img').src=ev.target.result;$('#part-preview-img').dataset.newImage=ev.target.result;};reader.readAsDataURL(file);}};
   $('#part-form').onsubmit=e=>{e.preventDefault(); const data=Object.fromEntries(new FormData(e.target)); const newImage=$('#part-preview-img').dataset.newImage; const record={...part,...data,cost:Number(data.cost||0),price:Number(data.price||0),stock:Number(data.stock||0),min:Number(data.min||0),image:newImage||part.image,id:id||`p${Date.now()}`}; if(id) state.parts=state.parts.map(p=>p.id===id?record:p); else state.parts.unshift(record); saveState(); closeModal(); render(); showToast('Repuesto guardado');};
+}
+
+function openServiceModalV2(id='') {
+  const service=id?state.services.find(s=>s.id===id):{name:'',category:'Mantenimiento',hours:1,icon:'🔧',vehicles:['Carros']};
+  openModal(`<div class="modal-head"><div><div class="eyebrow">Catálogo</div><h2>${id?'Editar servicio':'Nuevo servicio para carros'}</h2></div><button class="modal-close" data-close>×</button></div><form id="service-form-v2"><div class="form-grid"><div class="field full"><label>Nombre del servicio</label><input name="name" required value="${escapeHtml(service.name)}" placeholder="Ej: Cambio de aceite"></div><div class="field"><label>Categoría</label><select name="category">${['Mantenimiento','Motor','Frenos','Suspensión','Diagnóstico','Dirección','Electricidad','Climatización','Mano de obra'].map(c=>`<option ${service.category===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="field"><label>Horas estándar</label><input name="hours" type="number" step="0.1" value="${service.hours}"></div><div class="field"><label>Ícono</label><input name="icon" value="${escapeHtml(service.icon)}"></div></div><div class="help-text" style="margin-top:12px">La aplicación queda establecida para carros.</div><div class="modal-actions"><button type="button" class="button" data-close>Cancelar</button><button class="button primary">Guardar servicio</button></div></form>`);
+  $('#service-form-v2').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));const record={...service,...data,hours:Number(data.hours||0),vehicles:['Carros'],id:id||`s${Date.now()}`};if(id)state.services=state.services.map(s=>s.id===id?record:s);else state.services.push(record);saveState();closeModal();render();showToast('Servicio guardado');};
 }
 
 function openServiceModal(id='') {
