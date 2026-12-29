@@ -1,4 +1,5 @@
 let classifierPromise;
+const TRANSFORMERS_CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0';
 
 const partLabels = [
   { en:'brake pads', es:'Pastillas de freno' },
@@ -19,20 +20,19 @@ async function getClassifier(onStatus) {
   if (classifierPromise) return classifierPromise;
   classifierPromise=(async()=>{
     onStatus?.('Descargando el modelo gratuito por primera vez...');
-    const { pipeline }=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');
-    try {
-      onStatus?.('Preparando la IA en este dispositivo...');
-      return await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32',{device:'webgpu'});
-    } catch {
-      onStatus?.('Usando el modo compatible del navegador...');
-      return await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32',{device:'wasm'});
-    }
+    const { pipeline }=await import(TRANSFORMERS_CDN);
+    onStatus?.('Preparando la IA en este dispositivo...');
+
+    // Dejamos que Transformers.js seleccione el modo compatible. Así funciona
+    // también en teléfonos o navegadores que no tienen WebGPU disponible.
+    return await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32');
   })();
   try { return await classifierPromise; } catch(error) { classifierPromise=null; throw error; }
 }
 
 async function analyzePartImage(file,onStatus) {
   if (!file) throw new Error('Selecciona una foto primero.');
+  if (!file.type?.startsWith('image/')) throw new Error('El archivo seleccionado no es una imagen.');
   const classifier=await getClassifier(onStatus);
   const imageUrl=URL.createObjectURL(file);
   try {

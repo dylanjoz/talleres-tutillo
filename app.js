@@ -33,7 +33,44 @@ function loadState() {
     return { ...structuredClone(initialState), ...saved, settings:{...initialState.settings, ...(saved.settings || {})}, quote:{...initialState.quote, ...(saved.quote || {})}, services:saved.services || structuredClone(serviceSeed), parts:saved.parts || structuredClone(initialState.parts), history:saved.history || [], jobs:saved.jobs || structuredClone(initialState.jobs) };
   } catch { return structuredClone(initialState); }
 }
-function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function saveState() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    return true;
+  } catch (error) {
+    console.error('No se pudo guardar el estado local:', error);
+    showToast('No se pudo guardar. La foto puede ser demasiado grande.');
+    return false;
+  }
+}
+
+function parseUserNumber(value, fallback=0) {
+  const text=String(value ?? '').trim().replace(/\s/g,'').replace(',', '.');
+  if (!text) return fallback;
+  const number=Number(text);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+function readCompressedImage(file, maxSide=1200) {
+  return new Promise((resolve, reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('No se pudo leer la fotografía.'));
+    reader.onload=()=>{
+      const image=new Image();
+      image.onerror=()=>reject(new Error('La fotografía no es válida.'));
+      image.onload=()=>{
+        const scale=Math.min(1, maxSide/Math.max(image.width,image.height));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(image.width*scale));
+        canvas.height=Math.max(1,Math.round(image.height*scale));
+        canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL('image/jpeg',0.78));
+      };
+      image.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 function showToast(message) { const toast=$('#toast'); toast.textContent=message; toast.classList.add('show'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>toast.classList.remove('show'),2600); }
 function statusLabel(status) { return ({paid:'Pagada', pending:'Pendiente', draft:'Borrador'})[status] || status; }
 function setView(view) { state.view=view; saveState(); render(); window.scrollTo({top:0, behavior:'smooth'}); }
@@ -233,11 +270,12 @@ function openQuoteModal(){
 
 function openPartModalV2(id='') {
   const part=id?state.parts.find(p=>p.id===id):{name:'',brand:'',code:'',cost:'',price:'',stock:0,min:1,category:'Mantenimiento',image:placeholderSvg('NUEVO','#3b556f')};
-  openModal(`<div class="modal-head"><div><div class="eyebrow">Inventario</div><h2>${id?'Editar repuesto':'Agregar repuesto'}</h2><div class="help-text">La IA hará una sugerencia; revisa y corrige los datos antes de guardar.</div></div><button class="modal-close" data-close>×</button></div><form id="part-form-v2"><div class="form-grid"><div class="field full"><label>Nombre del repuesto</label><input id="part-name-v2" name="name" required value="${escapeHtml(part.name)}" placeholder="Ej: Pastillas de freno"></div><div class="field"><label>Marca</label><input name="brand" value="${escapeHtml(part.brand)}"></div><div class="field"><label>Código</label><input name="code" value="${escapeHtml(part.code)}"></div><div class="field"><label>Costo (opcional)</label><input name="cost" type="number" step="0.01" value="${part.cost}"></div><div class="field"><label>Precio (opcional)</label><input name="price" type="number" step="0.01" value="${part.price}"></div><div class="field"><label>Stock actual</label><input name="stock" type="number" value="${part.stock}"></div><div class="field"><label>Stock mínimo</label><input name="min" type="number" value="${part.min}"></div><div class="field"><label>Categoría</label><select name="category">${['Mantenimiento','Frenos','Suspensión','Motor','Electricidad','Climatización'].map(c=>`<option ${part.category===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="field full"><label>Fotografía del repuesto</label><label class="upload-drop">📷 Seleccionar fotografía<input id="part-photo-input-v2" type="file" accept="image/*"></label><div class="photo-preview"><img id="part-preview-img-v2" src="${part.image}" alt="Vista previa"></div><div class="ai-action-row"><button type="button" class="button ai-button" id="analyze-part-ai">✨ Analizar foto gratis</button><span class="help-text">Se procesa en este navegador.</span></div><div class="ai-status" id="part-ai-status" aria-live="polite"></div><div class="ai-suggestions" id="part-ai-suggestions"></div></div></div><div class="modal-actions"><button type="button" class="button" data-close>Cancelar</button><button class="button primary">Guardar repuesto</button></div></form>`);
+  openModal(`<div class="modal-head"><div><div class="eyebrow">Inventario</div><h2>${id?'Editar repuesto':'Agregar repuesto'}</h2><div class="help-text">La IA hará una sugerencia; revisa y corrige los datos antes de guardar.</div></div><button class="modal-close" data-close>×</button></div><form id="part-form-v2" novalidate><div class="form-grid"><div class="field full"><label>Nombre del repuesto</label><input id="part-name-v2" name="name" value="${escapeHtml(part.name)}" placeholder="Ej: Pastillas de freno"></div><div class="field"><label>Marca</label><input name="brand" value="${escapeHtml(part.brand)}"></div><div class="field"><label>Código</label><input name="code" value="${escapeHtml(part.code)}"></div><div class="field"><label>Costo (opcional)</label><input name="cost" type="text" inputmode="decimal" value="${part.cost}"></div><div class="field"><label>Precio (opcional)</label><input name="price" type="text" inputmode="decimal" value="${part.price}"></div><div class="field"><label>Stock actual</label><input name="stock" type="text" inputmode="numeric" value="${part.stock}"></div><div class="field"><label>Stock mínimo</label><input name="min" type="text" inputmode="numeric" value="${part.min}"></div><div class="field"><label>Categoría</label><select name="category">${['Mantenimiento','Frenos','Suspensión','Motor','Electricidad','Climatización'].map(c=>`<option ${part.category===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="field full"><label>Fotografía del repuesto</label><label class="upload-drop">📷 Seleccionar fotografía<input id="part-photo-input-v2" type="file" accept="image/*"></label><div class="photo-preview"><img id="part-preview-img-v2" src="${part.image}" alt="Vista previa"></div><div class="ai-action-row"><button type="button" class="button ai-button" id="analyze-part-ai">✨ Analizar foto gratis</button><span class="help-text">Se procesa en este navegador.</span></div><div class="ai-status" id="part-ai-status" aria-live="polite"></div><div class="ai-suggestions" id="part-ai-suggestions"></div></div></div><div class="modal-actions"><button type="button" class="button" data-close>Cancelar</button><button type="submit" class="button primary">Guardar repuesto</button></div></form>`);
   const photoInput=$('#part-photo-input-v2');
-  photoInput.onchange=e=>{const file=e.target.files?.[0];if(file){const reader=new FileReader();reader.onload=ev=>{$('#part-preview-img-v2').src=ev.target.result;$('#part-preview-img-v2').dataset.newImage=ev.target.result;};reader.readAsDataURL(file);}};
-  $('#analyze-part-ai').onclick=async()=>{const button=$('#analyze-part-ai');const status=$('#part-ai-status');const file=photoInput.files?.[0];if(!file){status.textContent='Selecciona una foto para analizar.';return;}button.disabled=true;status.textContent='Iniciando IA local...';try{const results=await window.localPartAI.analyze(file,message=>{status.textContent=message;});const top=results[0];if(top){$('#part-name-v2').value=top.label;}$('#part-ai-suggestions').innerHTML=results.slice(0,3).map(item=>`<button type="button" class="ai-suggestion" data-ai-suggestion="${escapeHtml(item.label)}"><span>${escapeHtml(item.label)}</span><small>${Math.round(item.score*100)}% aprox.</small></button>`).join('');$('#part-ai-suggestions').querySelectorAll('[data-ai-suggestion]').forEach(el=>el.onclick=()=>{$('#part-name-v2').value=el.dataset.aiSuggestion;});status.textContent='Sugerencia lista. Puedes editarla antes de guardar.';}catch(error){status.textContent=`No se pudo analizar la foto: ${error.message||'intenta de nuevo'}`;}finally{button.disabled=false;}};
-  $('#part-form-v2').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));const newImage=$('#part-preview-img-v2').dataset.newImage;const record={...part,...data,cost:Number(data.cost||0),price:Number(data.price||0),stock:Number(data.stock||0),min:Number(data.min||0),image:newImage||part.image,id:id||`p${Date.now()}`};if(id)state.parts=state.parts.map(p=>p.id===id?record:p);else state.parts.unshift(record);saveState();closeModal();render();showToast('Repuesto guardado');};
+  let imagePromise=Promise.resolve('');
+  photoInput.onchange=e=>{const file=e.target.files?.[0];if(file){imagePromise=readCompressedImage(file);imagePromise.then(data=>{$('#part-preview-img-v2').src=data;$('#part-preview-img-v2').dataset.newImage=data;}).catch(error=>{$('#part-ai-status').textContent=error.message;});}};
+  $('#analyze-part-ai').onclick=async()=>{const button=$('#analyze-part-ai');const status=$('#part-ai-status');const file=photoInput.files?.[0];if(!file){status.textContent='Selecciona una foto para analizar.';return;}if(!window.localPartAI?.analyze){status.textContent='La IA no terminó de cargar. Recarga la página e inténtalo de nuevo.';return;}button.disabled=true;status.textContent='Iniciando IA local...';try{const results=await window.localPartAI.analyze(file,message=>{status.textContent=message;});const top=results[0];if(top)$('#part-name-v2').value=top.label;$('#part-ai-suggestions').innerHTML=results.slice(0,3).map(item=>`<button type="button" class="ai-suggestion" data-ai-suggestion="${escapeHtml(item.label)}"><span>${escapeHtml(item.label)}</span><small>${Math.round(item.score*100)}% aprox.</small></button>`).join('');$('#part-ai-suggestions').querySelectorAll('[data-ai-suggestion]').forEach(el=>el.onclick=()=>{$('#part-name-v2').value=el.dataset.aiSuggestion;});status.textContent='Sugerencia lista. Puedes editarla antes de guardar.';}catch(error){console.error('Error de IA local:',error);status.textContent=`No se pudo analizar la foto: ${error.message||'revisa la conexión y prueba otra foto'}`;}finally{button.disabled=false;}};
+  $('#part-form-v2').onsubmit=async e=>{e.preventDefault();const name=$('#part-name-v2').value.trim();if(!name){$('#part-name-v2').focus();showToast('Escribe el nombre del repuesto.');return;}try{await imagePromise;}catch{return;}const data=Object.fromEntries(new FormData(e.target));const newImage=$('#part-preview-img-v2').dataset.newImage;const record={...part,...data,cost:parseUserNumber(data.cost),price:parseUserNumber(data.price),stock:parseUserNumber(data.stock),min:parseUserNumber(data.min,1),image:newImage||part.image,id:id||`p${Date.now()}`};if(id)state.parts=state.parts.map(p=>p.id===id?record:p);else state.parts.unshift(record);if(!saveState())return;closeModal();render();showToast('Repuesto guardado');};
 }
 
 function openPartModal(id='') {
