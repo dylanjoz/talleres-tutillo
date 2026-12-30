@@ -1,4 +1,6 @@
 const STORE_KEY = 'talleres-tutillo-prototipo-v2';
+const SYNC_API_URL = 'https://script.google.com/macros/s/AKfycbx1JPvBECRArGZgiFzWm_tRgIssALZZnHlbWyoWDqMMfD2iE-LixCF6IHDxbnqWvWGClQ/exec';
+const SYNC_KEYS = ['settings', 'services', 'parts', 'history', 'jobs', 'quote'];
 
 const serviceSeed = [];
 
@@ -22,6 +24,9 @@ const initialState = {
 };
 
 let state = loadState();
+let syncReady = false;
+let syncInProgress = false;
+let syncTimer = null;
 const $ = (selector) => document.querySelector(selector);
 const money = (value) => new Intl.NumberFormat('en-US', { style:'currency', currency:'USD' }).format(Number(value || 0));
 const escapeHtml = (value='') => String(value).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));
@@ -33,9 +38,81 @@ function loadState() {
     return { ...structuredClone(initialState), ...saved, settings:{...initialState.settings, ...(saved.settings || {})}, quote:{...initialState.quote, ...(saved.quote || {})}, services:saved.services || structuredClone(serviceSeed), parts:saved.parts || structuredClone(initialState.parts), history:saved.history || [], jobs:saved.jobs || structuredClone(initialState.jobs) };
   } catch { return structuredClone(initialState); }
 }
+function syncPayload() {
+  return SYNC_KEYS.reduce((payload, key) => {
+    payload[key] = state[key];
+    return payload;
+  }, {});
+}
+
+function applyRemoteState(remote) {
+  if (!remote || typeof remote !== 'object') return;
+  state = {
+    ...state,
+    ...remote,
+    settings: { ...state.settings, ...(remote.settings || {}) },
+    quote: { ...state.quote, ...(remote.quote || {}) },
+    services: Array.isArray(remote.services) ? remote.services : state.services,
+    parts: Array.isArray(remote.parts) ? remote.parts : state.parts,
+    history: Array.isArray(remote.history) ? remote.history : state.history,
+    jobs: Array.isArray(remote.jobs) ? remote.jobs : state.jobs
+  };
+}
+
+function hasRemoteData(remote) {
+  return !!remote && ['services', 'parts', 'history', 'jobs'].some(key => Array.isArray(remote[key]) && remote[key].length);
+}
+
+async function syncFromCloud() {
+  try {
+    const response = await fetch(`${SYNC_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`Respuesta ${response.status}`);
+    const result = await response.json();
+    if (hasRemoteData(result.state)) {
+      applyRemoteState(result.state);
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      render();
+    }
+    syncReady = true;
+    if (!hasRemoteData(result.state) && (state.parts.length || state.jobs.length || state.history.length || state.services.length)) await syncToCloud();
+    showToast('Sincronización conectada');
+  } catch (error) {
+    console.warn('No se pudo conectar con Google:', error);
+    syncReady = true;
+    showToast('Sin conexión a la nube; se guardará en este dispositivo.');
+  }
+}
+
+async function syncToCloud() {
+  if (!syncReady || syncInProgress) return;
+  syncInProgress = true;
+  try {
+    const response = await fetch(SYNC_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'save', state: syncPayload() })
+    });
+    if (!response.ok) throw new Error(`Respuesta ${response.status}`);
+    const result = await response.json();
+    if (!result.ok) throw new Error(result.error || 'No se pudo guardar');
+    if (result.state) {
+      applyRemoteState(result.state);
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+  } catch (error) {
+    console.warn('No se pudo sincronizar:', error);
+  } finally {
+    syncInProgress = false;
+  }
+}
+
 function saveState() {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    if (syncReady) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(syncToCloud, 700);
+    }
     return true;
   } catch (error) {
     console.error('No se pudo guardar el estado local:', error);
@@ -297,4 +374,4 @@ function openServiceModal(id='') {
   $('#service-form').onsubmit=e=>{e.preventDefault(); const data=Object.fromEntries(new FormData(e.target)); const record={...service,...data,hours:Number(data.hours||0),vehicles:data.vehicles.split(',').map(x=>x.trim()).filter(Boolean),id:id||`s${Date.now()}`}; if(id) state.services=state.services.map(s=>s.id===id?record:s); else state.services.push(record); saveState(); closeModal(); render(); showToast('Servicio guardado');};
 }
 
-document.addEventListener('DOMContentLoaded',()=>{ render(); });
+document.addEventListener('DOMContentLoaded',()=>{ render(); syncFromCloud(); });
