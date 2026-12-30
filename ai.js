@@ -4,6 +4,10 @@ const TRANSFORMERS_CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers
 const TESSERACT_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js';
 
 const partLabels = [
+  { en:'engine gasket set', es:'Juego de empaques de motor' },
+  { en:'head gasket', es:'Empaque de culata' },
+  { en:'valve cover gasket', es:'Empaque de tapa de válvulas' },
+  { en:'intake manifold gasket', es:'Empaque de múltiple de admisión' },
   { en:'brake pads', es:'Pastillas de freno' },
   { en:'oil filter', es:'Filtro de aceite' },
   { en:'car battery', es:'Batería de carro' },
@@ -56,6 +60,23 @@ function extractProductDetails(text='') {
   return { text:String(text).replace(/\s+/g,' ').trim(), brand, code:codes[0]||'', price };
 }
 
+function prioritizeOcrMatch(predictions, text='') {
+  const upper=String(text).toUpperCase();
+  const rules=[
+    { terms:['HEAD GASKET','CYLINDER HEAD','EMPAQUE DE CULATA'], label:'Empaque de culata' },
+    { terms:['VALVE COVER','TAPA DE VALVULAS','TAPA DE VÁLVULAS'], label:'Empaque de tapa de válvulas' },
+    { terms:['INTAKE MANIFOLD','MULTIPLE DE ADMISION','MÚLTIPLE DE ADMISIÓN'], label:'Empaque de múltiple de admisión' },
+    { terms:['ENGINE GASKET','GASKET SET','GASKET KIT','FULL GASKET','EMPAQUE DE MOTOR','EMPAQUES DE MOTOR'], label:'Juego de empaques de motor' },
+    { terms:['OIL FILTER','FILTRO DE ACEITE'], label:'Filtro de aceite' },
+    { terms:['BRAKE PAD','PASTILLA DE FRENO'], label:'Pastillas de freno' },
+    { terms:['SPARK PLUG','BUJIA','BUJÍA'], label:'Bujía' }
+  ];
+  const match=rules.find(rule=>rule.terms.some(term=>upper.includes(term)));
+  if (!match) return predictions;
+  const current=predictions.find(item=>item.label===match.label);
+  return [{ label:match.label, score:Math.max(current?.score || 0, 0.9) }, ...predictions.filter(item=>item.label!==match.label)].slice(0,5);
+}
+
 async function analyzePartImage(file,onStatus) {
   if (!file) throw new Error('Selecciona una foto primero.');
   if (!file.type?.startsWith('image/')) throw new Error('El archivo seleccionado no es una imagen.');
@@ -74,7 +95,7 @@ async function analyzePartImage(file,onStatus) {
       const result=await worker.recognize(imageUrl);
       ocr=extractProductDetails(result.data?.text || '');
     } catch(error) { console.warn('No se pudo leer el texto de la foto:', error); }
-    return { predictions:localized, ocr };
+    return { predictions:prioritizeOcrMatch(localized, ocr.text), ocr };
   } finally { URL.revokeObjectURL(imageUrl); }
 }
 
